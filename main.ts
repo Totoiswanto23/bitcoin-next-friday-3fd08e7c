@@ -9,7 +9,20 @@ import { join } from "node:path";
 const entry: string =
   "$49,375 next Friday: Fear & Greed at 7 leaves shorts crowded into Dec 18 monthly expiry; their covering lifts BTC into a pin just under $50k.";
 
+function validateEntry(text: string): void {
+  if (text.length < 1 || text.length > 160) {
+    throw new Error(`Entry must be 1-160 characters, got ${text.length}`);
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("Entry must be a single line");
+  }
+  if (!/\$\d{1,3}(?:,\d{3})*(?:\.\d+)?/.test(text)) {
+    throw new Error("Entry must contain an exact USD price like $49,375");
+  }
+}
+
 function writeEntry(): string {
+  validateEntry(entry);
   const outDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   try {
     mkdirSync(outDir, { recursive: true });
